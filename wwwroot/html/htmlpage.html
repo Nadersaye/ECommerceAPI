@@ -1,0 +1,77 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Category Details</title>
+</head>
+<body>
+    <label for="category-id">Category Id</label>
+    <input type="number" id="category-id" name="categoryId" value="1" />
+    <button type="button" onclick="GetData()">Get Category Data</button>
+    <div id="category-data" style="margin-top:20px;"></div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script>
+        function GetData() {
+            // Get the category ID from the input field
+            var categoryId = $("#category-id").val();
+
+            // Validate input
+            if (!categoryId || categoryId <= 0) {
+                $("#category-data").html('<div style="color: red;">Please enter a valid category ID</div>');
+                return;
+            }
+
+            // Show loading indicator
+            $("#category-data").html('<div style="text-align: center;"><div>Loading...</div></div>');
+
+            $.ajax({
+                url: "/api/Category/" + categoryId,
+                type: "GET",
+                dataType: "json",
+                success: function (result) {
+                    console.log("API Response:", result); // Debug: Check the actual response
+
+                    // Display the category data - USE CAMELCASE!
+                    var html = '<h3>Category: ' + result.categoryName + '</h3>';
+                    html += '<p>Category ID: ' + result.categoryId + '</p>';
+                    html += '<h4>Products:</h4><ul>';
+
+                    if (result.productNames && result.productNames.length > 0) {
+                        result.productNames.forEach(function (product) {
+                            html += '<li>' + product + '</li>';
+                        });
+                    } else {
+                        html += '<li>No products found</li>';
+                    }
+
+                    html += '</ul>';
+                    $("#category-data").html(html);
+
+                    // Scroll to the category data section
+                    $('html, body').animate({
+                        scrollTop: $("#category-data").offset().top - 20
+                    }, 500);
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error Details:", {
+                        status: xhr.status,
+                        statusText: xhr.statusText,
+                        responseText: xhr.responseText,
+                        error: error
+                    });
+
+                    var errorMsg = 'Error loading category details: ';
+                    if (xhr.status === 404) {
+                        errorMsg += 'Category not found';
+                    } else if (xhr.status === 0) {
+                        errorMsg += 'Cannot connect to server. Check if the API is running.';
+                    } else {
+                        errorMsg += xhr.statusText || error;
+                    }
+                    $("#category-data").html('<div style="color: red;">' + errorMsg + '<br>Check browser console (F12) for details.</div>');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

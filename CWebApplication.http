@@ -1,0 +1,6 @@
+@CWebApplication_HostAddress = http://localhost:5071
+
+GET {{CWebApplication_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
